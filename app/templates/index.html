@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Shield — Big Data Security & Safe ID Sharing</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --green: #22c55e;
+      --red: #ef4444; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-bottom: 1px solid var(--border); padding: 16px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--accent);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav.tabs button {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    nav.tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { max-width: 1240px; margin: 22px auto; padding: 0 18px 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #cbd5e1; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 11px; border-radius: 8px; font-size: 13px;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; min-height: 110px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn.secondary { background: #334155; }
+    .btn.danger { background: #dc2626; }
+    .btn.success { background: #16a34a; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .pill.INFO { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .pill.LOW { background: rgba(34,197,94,0.2); color: #86efac; }
+    .pill.MEDIUM { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .pill.HIGH, .pill.CRITICAL, .pill.SHREDDED { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .pill.ACTIVE, .pill.CONTAINED { background: rgba(34,197,94,0.22); color: #86efac; }
+    .preview-img {
+      width: 100%; max-height: 290px; object-fit: contain; background: #020617;
+      border: 1px dashed var(--border); border-radius: 8px; margin-top: 10px;
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .alert-box {
+      padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-box.ok { background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+    .alert-box.err { background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+    pre.code {
+      background: #020617; border: 1px solid var(--border); padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 12px; color: #cbd5e1; max-height: 260px;
+    }
+    a.share-anchor { color: #60a5fa; word-break: break-all; font-weight: 600; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(37, 99, 235, 0.18), transparent 34rem),
+        radial-gradient(ellipse at 95% 22%, rgba(13, 148, 136, 0.12), transparent 30rem),
+        var(--bg);
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(18px); background: rgba(11, 17, 32, 0.88);
+      border-bottom-color: rgba(148, 163, 184, 0.18); padding: 14px max(22px, calc((100vw - 1280px) / 2));
+    }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(145deg, #60a5fa, #2563eb 60%, #1d4ed8);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.34);
+    }
+    .brand h1 { font-size: 17px; letter-spacing: -0.02em; }
+    .brand small { display: block; margin-top: 2px; }
+    nav.tabs button {
+      padding: 10px 15px; border-radius: 11px; background: rgba(30, 41, 59, 0.66);
+      transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+    }
+    nav.tabs button:hover { transform: translateY(-1px); border-color: #64748b; color: var(--text); }
+    nav.tabs button.active { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24); }
+    main { max-width: 1280px; margin: 0 auto; padding: 34px 22px 56px; }
+    .page-intro {
+      position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 28px; margin: 0 0 24px; padding: 30px 32px; border: 1px solid rgba(96, 165, 250, 0.23);
+      border-radius: 22px; background: linear-gradient(120deg, rgba(30, 58, 138, 0.34), rgba(15, 23, 42, 0.8) 58%, rgba(15, 118, 110, 0.16));
+      box-shadow: 0 20px 60px rgba(2, 6, 23, 0.18);
+    }
+    .page-intro::after {
+      content: ""; position: absolute; width: 250px; height: 250px; right: 12%; top: -190px;
+      border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(147, 197, 253, 0.035), 0 0 0 58px rgba(147, 197, 253, 0.025);
+      pointer-events: none;
+    }
+    .intro-copy, .intro-highlights { position: relative; z-index: 1; }
+    .intro-kicker { color: #93c5fd; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+    .page-intro h2 { margin: 8px 0 8px; max-width: 650px; font-size: clamp(26px, 3.4vw, 39px); line-height: 1.12; letter-spacing: -0.04em; }
+    .page-intro p { max-width: 620px; margin: 0; color: #b6c4d8; font-size: 14px; }
+    .intro-highlights { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 240px; }
+    .intro-highlights span { padding: 8px 11px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 999px; background: rgba(15, 23, 42, 0.5); color: #dbeafe; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      padding: 22px; border-color: rgba(148, 163, 184, 0.16); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 12px 34px rgba(2, 6, 23, 0.16);
+    }
+    .card h2 { margin-bottom: 8px; font-size: 17px; letter-spacing: -0.015em; }
+    .card > p.muted { margin-top: 0; line-height: 1.65; }
+    .step-index {
+      display: inline-grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center;
+      border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 11px;
+      background: rgba(37, 99, 235, 0.16); color: #93c5fd; font-size: 12px; font-weight: 800;
+    }
+    label { margin-top: 14px; color: #dbe5f3; font-size: 12px; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      min-height: 42px; border-color: rgba(148, 163, 184, 0.25); background: rgba(2, 6, 23, 0.48);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    #csvInput {
+      min-height: 240px; padding: 14px; resize: vertical; line-height: 1.55;
+      font-size: 12px; tab-size: 2; white-space: pre;
+    }
+    input[type="file"] {
+      width: 100%; padding: 11px; border: 1px dashed rgba(96, 165, 250, 0.4); border-radius: 12px;
+      background: rgba(30, 41, 59, 0.42); color: #cbd5e1; font-size: 12px;
+    }
+    input[type="file"]::file-selector-button {
+      margin-right: 12px; padding: 8px 11px; border: 0; border-radius: 8px;
+      background: #263b5b; color: #e2e8f0; font-weight: 700; cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16); }
+    .btn-row { gap: 9px; }
+    .btn {
+      min-height: 40px; padding: 10px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+      transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 7px 18px rgba(37, 99, 235, 0.24); }
+    .btn.secondary { background: #263449; box-shadow: none; }
+    .btn.success { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .btn.danger { background: #b91c1c; box-shadow: none; }
+    .checks { gap: 9px; }
+    .checks label {
+      padding: 8px 10px; border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 10px;
+      background: rgba(30, 41, 59, 0.35); line-height: 1.45;
+    }
+    input[type="checkbox"] { accent-color: #3b82f6; }
+    .preview-img { border-color: rgba(96, 165, 250, 0.3); border-radius: 13px; background: #020617; }
+    #maskEditorCanvas { touch-action: none; }
+    .kpi { border-color: rgba(148, 163, 184, 0.16); border-radius: 14px; background: rgba(17, 24, 39, 0.88); }
+    th { background: rgba(30, 41, 59, 0.48); }
+    th, td { padding: 10px 12px; }
+    .alert-box { border-radius: 12px; line-height: 1.6; }
+    :focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+    [hidden], .wizard-hidden { display: none !important; }
+    .wizard-progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .flow-step {
+      display: flex; align-items: center; gap: 11px; min-width: 0; padding: 12px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 13px;
+      background: rgba(15, 23, 42, 0.62); color: #8190a6; transition: border-color 160ms ease, background 160ms ease;
+    }
+    .flow-step > span {
+      display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center;
+      border-radius: 10px; background: rgba(148, 163, 184, 0.1); color: #94a3b8; font-size: 11px; font-weight: 800;
+    }
+    .flow-step b, .flow-step small { display: block; }
+    .flow-step b { font-size: 12px; color: #a7b3c5; }
+    .flow-step small { margin-top: 2px; color: #718096; font-size: 10px; line-height: 1.4; }
+    .flow-step.current { border-color: rgba(96, 165, 250, 0.48); background: rgba(37, 99, 235, 0.12); }
+    .flow-step.current > span { background: #2563eb; color: white; }
+    .flow-step.current b { color: #eff6ff; }
+    .flow-step.complete > span { background: rgba(34, 197, 94, 0.17); color: #86efac; }
+    .flow-step.complete b { color: #bbf7d0; }
+    .wizard-panel { scroll-margin-top: 18px; }
+    .next-hint, .privacy-note {
+      margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(96, 165, 250, 0.2);
+      border-radius: 11px; background: rgba(37, 99, 235, 0.08); color: #cbdcf5; font-size: 12px; line-height: 1.55;
+    }
+    .next-hint:empty { display: none; }
+    .form-pair { gap: 12px; margin-top: 4px; }
+    .analysis-meta { margin-top: 12px; }
+    .document-type-callout {
+      display: flex; align-items: center; gap: 11px; margin: 14px 0 10px; padding: 12px 14px;
+      border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 12px; background: rgba(22, 163, 74, 0.09);
+    }
+    .document-type-icon {
+      display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center;
+      border-radius: 10px; background: rgba(34, 197, 94, 0.16); color: #86efac; font-weight: 900;
+    }
+    .document-type-callout b { display: block; color: #bbf7d0; font-size: 13px; }
+    .document-type-callout small { display: block; margin-top: 2px; color: #94a3b8; font-size: 11px; }
+    .editor-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .editor-toolbar .btn { min-height: 34px; padding: 7px 10px; font-size: 11px; }
+    .text-button { margin-top: 16px; padding: 0; border: 0; background: none; color: #93c5fd; font: inherit; font-size: 12px; cursor: pointer; }
+    .text-button:hover { color: white; text-decoration: underline; }
+    .vault-shortcut { display: none; margin-bottom: 14px; }
+    .share-qr-box {
+      display: none; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 14px; padding: 15px;
+      border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 14px; background: rgba(2, 6, 23, 0.35);
+    }
+    .share-qr-image { width: 128px; height: 128px; border-radius: 10px; background: white; padding: 5px; }
+    .share-qr-copy { flex: 1; min-width: 200px; }
+    .share-qr-title { margin-bottom: 6px; font-size: 13px; font-weight: 750; }
+    .share-url { word-break: break-all; margin-bottom: 10px; }
+    .vault-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .vault-heading h3 { margin: 0; font-size: 15px; }
+    .result-table-wrap { overflow-x: auto; margin: 12px 0; }
+    @media (max-width: 800px) {
+      header { position: static; padding: 13px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .page-intro { align-items: flex-start; flex-direction: column; padding: 24px; }
+      .intro-highlights { justify-content: flex-start; min-width: 0; }
+    }
+    @media (max-width: 560px) {
+      header { align-items: flex-start; }
+      .brand { align-items: flex-start; }
+      .brand small { max-width: 240px; line-height: 1.4; }
+      nav.tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      nav.tabs button { padding: 10px 8px; }
+      main { padding: 20px 13px 36px; }
+      .page-intro { gap: 18px; margin-bottom: 16px; padding: 21px 18px; border-radius: 17px; }
+      .page-intro p { font-size: 13px; }
+      .intro-highlights { gap: 6px; }
+      .intro-highlights span { padding: 7px 9px; font-size: 10px; }
+      .card { padding: 17px; border-radius: 15px; }
+      .btn-row > .btn, .btn-row > a.btn { flex: 1 1 100%; text-align: center; }
+      .checks { align-items: stretch; flex-direction: column; }
+      .checks label { align-items: flex-start; }
+      .wizard-progress { grid-template-columns: 1fr; gap: 7px; }
+      .flow-step { padding: 9px 11px; }
+      .share-qr-box { align-items: flex-start; }
+      .share-qr-copy { min-width: 0; }
+      table { min-width: 680px; }
+      .preview-img { max-height: 58vh; }
+      #csvInput { min-height: 280px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">DS</div>
+      <div>
+        <h1>Document Shield</h1>
+        <small>CSI401 Big Data Security · Safe ID Sharing &amp; Big Data KYC Tokenization</small>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="active" onclick="switchTab('citizen', this)">1. Citizen Shield</button>
+      <button onclick="switchTab('enterprise', this)">2. Big Data KYC</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="intro-copy">
+        <div class="intro-kicker">Privacy-first document sharing</div>
+        <h2>Your ID. Protected on your terms.</h2>
+        <p>Find sensitive details, mask only what you need, then share a secure, time-limited copy with a clear audit trail.</p>
+      </div>
+      <div class="intro-highlights" aria-label="Security features">
+        <span>✦ Smart PII discovery</span>
+        <span>◈ Encrypted vault</span>
+        <span>⌁ Expiring access</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: CITIZEN SHIELD -->
+    <section id="tab-citizen" class="tab-pane active">
+      <div class="wizard-progress" id="citizenProgress" aria-label="ID protection steps">
+        <div class="flow-step current" data-progress-step="1"><span>01</span><div><b>Upload ID</b><small>Choose a photo or PDF</small></div></div>
+        <div class="flow-step" data-progress-step="2"><span>02</span><div><b>Review &amp; protect</b><small>Choose what to mask</small></div></div>
+        <div class="flow-step" data-progress-step="3"><span>03</span><div><b>Share securely</b><small>Get link and audit trail</small></div></div>
+      </div>
+      <button id="vaultShortcut" class="btn secondary vault-shortcut" type="button" onclick="setCitizenStep(3)">View existing secure vault</button>
+
+      <div class="card wizard-panel" data-citizen-step="1">
+        <h2><span class="step-index">01</span> Start with your ID</h2>
+        <p class="muted">Choose an Aadhaar, PAN, or passport photo/PDF. We’ll find sensitive fields before you decide what to mask.</p>
+        <label>Choose document (PNG, JPG, WEBP or PDF)</label>
+        <input type="file" id="idFileInput" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" onchange="updateIdUploadHint()" />
+        <div id="idUploadHint" class="next-hint" hidden></div>
+        <div class="grid-2 form-pair">
+          <div>
+            <label>Document Type</label>
+            <select id="docTypeSelect">
+              <option value="AUTO">Auto-Detect (Smart)</option>
+              <option value="AADHAAR">Aadhaar Card</option>
+              <option value="PAN">PAN Card</option>
+              <option value="PASSPORT">Passport</option>
+            </select>
+          </div>
+          <div>
+            <label>PDF Password (if locked)</label>
+            <input type="password" id="pdfPasswordInput" placeholder="e.g., AARA1999 (optional)" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="analyzeUploadedFile()">Analyze &amp; Continue</button>
+          <button class="btn secondary" onclick="analyzeSample('AADHAAR')">Try Demo Aadhaar</button>
+          <button class="btn secondary" onclick="analyzeSample('PAN')">Try Demo PAN</button>
+          <button class="btn secondary" onclick="analyzeSample('PASSPORT')">Try Demo Passport</button>
+          <button class="btn secondary" onclick="analyzeSamplePdf('AADHAAR')">Try Demo PDF</button>
+        </div>
+        <div id="analyzeMsg" class="alert-box"></div>
+      </div>
+
+      <div class="grid-2 wizard-panel wizard-hidden" data-citizen-step="2">
+        <div class="card">
+          <h2><span class="step-index">02</span> Review detected fields</h2>
+          <p class="muted">Check the highlighted areas. Drag a red box to adjust it, or draw an extra box over another sensitive area.</p>
+          <div class="document-type-callout">
+            <span class="document-type-icon" aria-hidden="true">✓</span>
+            <div><b id="detectedDocType">Document type detected</b><small>Confirm this is the ID you uploaded before protecting it.</small></div>
+          </div>
+          <div id="analysisMeta" class="muted analysis-meta"></div>
+          <div id="editorWrap" style="display:none; margin-top:12px;">
+            <div class="editor-toolbar">
+              <small class="muted"><b>Mask editor:</b> Drag to move a box or draw a new one.</small>
+              <button type="button" class="btn secondary" onclick="clearExtraBoxes()">Clear drawn boxes</button>
+            </div>
+            <canvas id="maskEditorCanvas" class="preview-img" style="cursor:crosshair; margin-top:0;"></canvas>
+          </div>
+          <button type="button" class="text-button" onclick="resetCitizenWizard()">Choose a different document</button>
+        </div>
+
+        <div class="card">
+          <h2>Choose how to protect it</h2>
+          <p class="muted">Set the sharing purpose, expiry, and fields that should be permanently masked.</p>
+          <label>Sharing Purpose</label>
+          <select id="purposeSelect" onchange="syncPresetDefaults()">
+            <option value="SIM_VERIFICATION">SIM Verification (Telecom KYC)</option>
+            <option value="HOTEL_CHECKIN">Hotel Check-in</option>
+            <option value="LANDLORD_KYC">Landlord / Rental Agreement</option>
+            <option value="GYM_MEMBERSHIP">Gym / Club Membership</option>
+            <option value="CUSTOM">Custom Purpose</option>
+          </select>
+
+          <div class="grid-2 form-pair">
+            <div><label>Expiry (Minutes)</label><input type="number" id="ttlInput" value="1440" min="1" max="43200" /></div>
+            <div><label>Max Views</label><input type="number" id="maxViewsInput" value="3" min="1" max="50" /></div>
+          </div>
+          <div class="checks" style="margin-top:8px;">
+            <label><input type="checkbox" id="burnAfterViewCheck" onchange="toggleBurnMode()" /> Burn after 1st view</label>
+            <label><input type="checkbox" id="deviceLockCheck" /> Lock link to first verifier device</label>
+          </div>
+
+          <label>Optional Access PIN (Recommended)</label>
+          <input type="password" id="pinInput" placeholder="e.g., 4821 (optional)" />
+          <div class="checks" style="margin-top:6px;">
+            <label><input type="checkbox" id="lockPdfWithPinCheck" /> Password-protect downloaded PDF with this PIN</label>
+          </div>
+
+          <label>Fields to Permanently Mask</label>
+          <div class="checks">
+            <label><input type="checkbox" name="maskField" value="id_number_prefix" checked onchange="renderMaskEditor()" /> First 8 ID Digits</label>
+            <label><input type="checkbox" name="maskField" value="id_number_full" onchange="renderMaskEditor()" /> Full ID Number</label>
+            <label><input type="checkbox" name="maskField" value="dob" onchange="renderMaskEditor()" /> Date of Birth</label>
+            <label><input type="checkbox" name="maskField" value="address" onchange="renderMaskEditor()" /> Address</label>
+            <label><input type="checkbox" name="maskField" value="qr_code" checked onchange="renderMaskEditor()" /> QR Code</label>
+          </div>
+          <div class="btn-row">
+            <button id="protectBtn" class="btn success" onclick="protectDocument()" disabled>Mask, watermark &amp; generate link</button>
+          </div>
+          <div id="protectMsg" class="alert-box"></div>
+        </div>
+      </div>
+
+      <div class="card wizard-panel wizard-hidden" data-citizen-step="3">
+        <h2><span class="step-index">03</span> Your secure link is ready</h2>
+        <p class="muted">Share the link only with the intended verifier. Access follows the expiry, view limit, and PIN you selected.</p>
+        <div id="shareResults" style="display:none;">
+          <div id="shareResultMessage" class="alert-box"></div>
+          <div class="btn-row">
+            <a id="downloadProtectedBtn" class="btn secondary" style="display:none; text-decoration:none;" download="protected_id.png">Download Masked PNG</a>
+            <a id="downloadProtectedPdfBtn" class="btn secondary" style="display:none; text-decoration:none;" download="protected_id.pdf">Download Protected PDF</a>
+          </div>
+          <div id="shareQrBox" class="share-qr-box">
+            <img id="shareQrImg" class="share-qr-image" alt="Secure share link QR code" />
+            <div class="share-qr-copy">
+              <div class="share-qr-title">Scan or copy your secure link</div>
+              <div class="muted share-url" id="shareUrlPreview"></div>
+              <button type="button" id="copyShareBtn" class="btn" onclick="copyShareLink()">Copy link</button>
+            </div>
+          </div>
+          <img id="protectedPreview" class="preview-img" style="display:none;" alt="Protected watermarked ID" />
+        </div>
+
+        <div class="vault-heading">
+          <h3>Protected vault &amp; access history</h3>
+          <button class="btn secondary" onclick="loadDocuments()">Refresh vault</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Doc Token</th><th>Type / Purpose</th><th>Status / Key</th><th>Expires In</th><th>Views</th><th>Share Link</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="docsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="auditPanel" style="display:none; margin-top:14px;">
+          <h3 style="margin:0 0 6px; font-size:14px;">Access Audit Log ("Who Viewed My ID") — <span id="auditDocToken"></span></h3>
+          <table>
+            <thead><tr><th>Timestamp (UTC)</th><th>Viewer IP</th><th>Action</th><th>User-Agent</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+        <button type="button" class="text-button" onclick="resetCitizenWizard()">Protect another document</button>
+      </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2><span class="step-index">03</span> Your secure vault &amp; access history</h2>
+          <button class="btn secondary" onclick="loadDocuments()">Refresh Vaults</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Doc Token</th><th>Type / Purpose</th><th>Status / Key</th><th>Expires In</th><th>Views</th><th>Share Link</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="docsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="auditPanel" style="display:none; margin-top:14px;">
+          <h3 style="margin:0 0 6px; font-size:14px;">Access Audit Log ("Who Viewed My ID") — <span id="auditDocToken"></span></h3>
+          <table>
+            <thead><tr><th>Timestamp (UTC)</th><th>Viewer IP</th><th>Action</th><th>User-Agent</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENTERPRISE BIG DATA KYC -->
+    <section id="tab-enterprise" class="tab-pane">
+      <div class="wizard-progress" id="csvProgress" aria-label="CSV protection steps">
+        <div class="flow-step current" data-progress-step="1"><span>01</span><div><b>Add CSV</b><small>Upload, paste, or use sample</small></div></div>
+        <div class="flow-step" data-progress-step="2"><span>02</span><div><b>Choose protection</b><small>Set privacy options</small></div></div>
+        <div class="flow-step" data-progress-step="3"><span>03</span><div><b>Review results</b><small>Download protected data</small></div></div>
+      </div>
+
+      <div class="card wizard-panel" data-csv-step="1">
+        <h2><span class="step-index">01</span> Add your KYC CSV</h2>
+        <p class="muted">Upload a file, paste CSV rows, or load a safe sample. Next, choose how to reduce re-identification risk.</p>
+        <label>Upload Bulk KYC CSV File (Optional)</label>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="updateCsvSourceHint()" />
+        <div class="btn-row">
+          <button class="btn secondary" onclick="loadSampleCsv()">Load sample KYC + PHI CSV</button>
+        </div>
+        <label for="csvInput">Or paste CSV data</label>
+        <textarea id="csvInput" rows="10" oninput="updateCsvSourceHint()" placeholder="Paste CSV records here or load the sample..."></textarea>
+        <div id="csvSourceHint" class="next-hint" hidden></div>
+        <div id="csvSourceMsg" class="alert-box"></div>
+        <div class="btn-row">
+          <button id="csvContinueBtn" class="btn" onclick="continueCsvWizard()" disabled>Continue to protection options</button>
+        </div>
+      </div>
+
+      <div class="card wizard-panel wizard-hidden" data-csv-step="2">
+        <h2><span class="step-index">02</span> Choose privacy options</h2>
+        <p class="muted" id="csvSelectedSource">Your data is ready to scan. Choose whether to generalize quasi-identifiers before protection.</p>
+        <div class="checks">
+          <label><input type="checkbox" id="applyKAnonCheck" checked /> Apply k-anonymity generalization to reduce re-identification risk</label>
+        </div>
+        <div class="privacy-note"><b>What happens next?</b> PII/PHI values are detected and tokenized. Generalization can reduce uniqueness across rows.</div>
+        <div id="batchErrorBox" class="alert-box"></div>
+        <div class="btn-row wizard-actions">
+          <button class="btn secondary" onclick="setCsvStep(1)">Back to CSV</button>
+          <button class="btn success" onclick="scanSelectedCsv()">Scan &amp; protect CSV</button>
+        </div>
+      </div>
+
+      <div class="card wizard-panel wizard-hidden" data-csv-step="3">
+        <h2><span class="step-index">03</span> Review your protected results</h2>
+        <div id="batchResultBox" class="alert-box"></div>
+        <div id="kAnonSummaryBox" class="alert-box"></div>
+        <div id="batchTableWrap" class="result-table-wrap"></div>
+        <div class="btn-row">
+          <a id="downloadCsvBtn" class="btn success" style="display:none; text-decoration:none;" download="protected_kyc_batch.csv">Download protected CSV</a>
+          <button type="button" class="btn secondary" onclick="resetCsvWizard()">Scan another CSV</button>
+        </div>
+
+        <div class="vault-heading">
+          <h3>Big Data batch scan history</h3>
+          <button class="btn secondary" onclick="loadEnterpriseBatches()">Refresh history</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Batch Name</th><th>Records</th><th>Risk Score</th><th>Protection Applied</th><th>Scanned At (UTC)</th><th>Export</th></tr></thead>
+            <tbody id="batchesHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentStageId = null;
+    let editorImg = null;
+    let editorRegions = {};
+    let extraBoxes = [];
+    let dragState = null;
+    let currentCitizenStep = 1;
+    let hasSavedDocuments = false;
+    let currentCsvStep = 1;
+
+    function updateFlowProgress(containerId, currentStep) {
+      document.querySelectorAll(`#${containerId} .flow-step`).forEach((el, index) => {
+        const step = index + 1;
+        el.classList.toggle("current", step === currentStep);
+        el.classList.toggle("complete", step < currentStep);
+        if (step === currentStep) el.setAttribute("aria-current", "step");
+        else el.removeAttribute("aria-current");
+      });
+    }
+
+    function setCitizenStep(step, shouldScroll = true) {
+      currentCitizenStep = step;
+      document.querySelectorAll("[data-citizen-step]").forEach(panel => {
+        panel.classList.toggle("wizard-hidden", Number(panel.dataset.citizenStep) !== step);
+      });
+      updateFlowProgress("citizenProgress", step);
+      document.getElementById("vaultShortcut").style.display =
+        step === 1 && hasSavedDocuments ? "inline-flex" : "none";
+      if (shouldScroll) {
+        document.querySelector(`[data-citizen-step="${step}"]`).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function resetCitizenWizard() {
+      currentStageId = null;
+      editorImg = null;
+      editorRegions = {};
+      extraBoxes = [];
+      document.getElementById("idFileInput").value = "";
+      document.getElementById("analysisMeta").textContent = "";
+      document.getElementById("editorWrap").style.display = "none";
+      document.getElementById("analyzeMsg").className = "alert-box";
+      document.getElementById("protectMsg").className = "alert-box";
+      document.getElementById("protectBtn").disabled = true;
+      document.getElementById("shareResults").style.display = "none";
+      document.getElementById("shareQrBox").style.display = "none";
+      document.getElementById("protectedPreview").style.display = "none";
+      document.getElementById("downloadProtectedBtn").style.display = "none";
+      document.getElementById("downloadProtectedPdfBtn").style.display = "none";
+      setCitizenStep(1);
+    }
+
+    function setCsvStep(step, shouldScroll = true) {
+      currentCsvStep = step;
+      document.querySelectorAll("[data-csv-step]").forEach(panel => {
+        panel.classList.toggle("wizard-hidden", Number(panel.dataset.csvStep) !== step);
+      });
+      updateFlowProgress("csvProgress", step);
+      if (shouldScroll) {
+        document.querySelector(`[data-csv-step="${step}"]`).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function updateIdUploadHint() {
+      const file = document.getElementById("idFileInput").files[0];
+      const hint = document.getElementById("idUploadHint");
+      hint.textContent = file
+        ? `${file.name} selected. Next, click “Analyze & Continue” to find sensitive fields.`
+        : "";
+    }
+
+    function updateCsvSourceHint() {
+      const file = document.getElementById("csvFileInput").files[0];
+      const hasText = Boolean(document.getElementById("csvInput").value.trim());
+      const hasSource = Boolean(file) || hasText;
+      document.getElementById("csvContinueBtn").disabled = !hasSource;
+      document.getElementById("csvSourceHint").textContent = file
+        ? `${file.name} selected. Continue to choose privacy options before scanning.`
+        : hasText
+          ? "CSV data is ready. Continue to choose privacy options before scanning."
+          : "";
+    }
+
+    function continueCsvWizard() {
+      const file = document.getElementById("csvFileInput").files[0];
+      const hasText = Boolean(document.getElementById("csvInput").value.trim());
+      if (!file && !hasText) {
+        return showBox("csvSourceMsg", false, "Choose a CSV file, paste data, or load the sample first.");
+      }
+      document.getElementById("csvSourceMsg").className = "alert-box";
+      document.getElementById("csvSelectedSource").textContent = file
+        ? `Ready to scan ${file.name}. Choose whether to generalize quasi-identifiers before protection.`
+        : "Your pasted CSV is ready to scan. Choose whether to generalize quasi-identifiers before protection.";
+      setCsvStep(2);
+    }
+
+    function resetCsvWizard() {
+      const download = document.getElementById("downloadCsvBtn");
+      if (download.href.startsWith("blob:")) URL.revokeObjectURL(download.href);
+      download.style.display = "none";
+      download.removeAttribute("href");
+      document.getElementById("csvFileInput").value = "";
+      document.getElementById("csvInput").value = "";
+      document.getElementById("csvSourceMsg").className = "alert-box";
+      document.getElementById("batchErrorBox").className = "alert-box";
+      document.getElementById("batchResultBox").className = "alert-box";
+      document.getElementById("kAnonSummaryBox").className = "alert-box";
+      document.getElementById("batchErrorBox").textContent = "";
+      document.getElementById("batchResultBox").textContent = "";
+      document.getElementById("kAnonSummaryBox").textContent = "";
+      document.getElementById("batchTableWrap").innerHTML = "";
+      updateCsvSourceHint();
+      setCsvStep(1);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      btn.classList.add("active");
+      if (name === "citizen") loadDocuments();
+      if (name === "enterprise") loadEnterpriseBatches();
+    }
+
+    function toggleBurnMode() {
+      const checked = document.getElementById("burnAfterViewCheck").checked;
+      const mv = document.getElementById("maxViewsInput");
+      if (checked) {
+        mv.value = 1;
+        mv.disabled = true;
+      } else {
+        mv.disabled = false;
+        mv.value = 3;
+      }
+    }
+
+    function showBox(id, ok, text) {
+      const box = document.getElementById(id);
+      box.className = `alert-box show ${ok ? "ok" : "err"}`;
+      box.innerHTML = text;
+    }
+
+    async function syncPresetDefaults() {
+      const res = await fetch("/api/v1/presets");
+      const data = await res.json();
+      const preset = data.presets[document.getElementById("purposeSelect").value];
+      if (!preset) return;
+      document.getElementById("ttlInput").value = preset.default_ttl_minutes;
+      document.querySelectorAll("input[name='maskField']").forEach(cb => {
+        cb.checked = preset.mask_fields.includes(cb.value);
+      });
+      renderMaskEditor();
+    }
+
+    async function analyzeUploadedFile() {
+      const file = document.getElementById("idFileInput").files[0];
+      if (!file) return showBox("analyzeMsg", false, "Please select an image or PDF file first.");
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("doc_type", document.getElementById("docTypeSelect").value);
+      const pdfPwd = document.getElementById("pdfPasswordInput").value;
+      if (pdfPwd) fd.append("pdf_password", pdfPwd);
+      await runAnalyze(fd);
+    }
+
+    async function analyzeSample(docType) {
+      const fd = new FormData();
+      fd.append("use_sample", docType);
+      await runAnalyze(fd);
+    }
+
+    async function analyzeSamplePdf(docType) {
+      const fd = new FormData();
+      fd.append("use_sample_pdf", docType);
+      const pdfPwd = document.getElementById("pdfPasswordInput").value;
+      if (pdfPwd) fd.append("pdf_password", pdfPwd);
+      await runAnalyze(fd);
+    }
+
+    function getCheckedFields() {
+      return Array.from(document.querySelectorAll("input[name='maskField']:checked")).map(c => c.value);
+    }
+
+    function clearExtraBoxes() {
+      extraBoxes = [];
+      renderMaskEditor();
+    }
+
+    function renderMaskEditor() {
+      const canvas = document.getElementById("maskEditorCanvas");
+      if (!canvas || !editorImg) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = editorImg.width;
+      canvas.height = editorImg.height;
+      ctx.drawImage(editorImg, 0, 0);
+
+      const active = getCheckedFields();
+      ctx.lineWidth = 3;
+      ctx.font = "bold 14px system-ui, sans-serif";
+
+      for (const field of active) {
+        const box = editorRegions[field];
+        if (!box) continue;
+        const [x1, y1, x2, y2] = box;
+        ctx.fillStyle = "rgba(220, 38, 38, 0.30)";
+        ctx.strokeStyle = "#ef4444";
+        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        ctx.fillStyle = "#ef4444";
+        const label = field.replace("id_number_", "ID_").toUpperCase();
+        ctx.fillRect(x1, Math.max(0, y1 - 18), Math.min(180, ctx.measureText(label).width + 10), 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(label, x1 + 5, Math.max(13, y1 - 4));
+      }
+
+      extraBoxes.forEach((box, idx) => {
+        const [x1, y1, x2, y2] = box;
+        ctx.fillStyle = "rgba(245, 158, 11, 0.32)";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(x1, Math.max(0, y1 - 18), 84, 18);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(`CUSTOM #${idx + 1}`, x1 + 5, Math.max(13, y1 - 4));
+      });
+
+      if (dragState && dragState.mode === "draw") {
+        const { startX, startY, curX, curY } = dragState;
+        const x = Math.min(startX, curX), y = Math.min(startY, curY);
+        const w = Math.abs(curX - startX), h = Math.abs(curY - startY);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+      }
+    }
+
+    function _canvasPoint(ev) {
+      const canvas = document.getElementById("maskEditorCanvas");
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.round(((ev.clientX - rect.left) / rect.width) * canvas.width),
+        y: Math.round(((ev.clientY - rect.top) / rect.height) * canvas.height),
+      };
+    }
+
+    (function initMaskCanvasEvents() {
+      const canvas = document.getElementById("maskEditorCanvas");
+      canvas.addEventListener("pointerdown", (ev) => {
+        if (!editorImg) return;
+        ev.preventDefault();
+        canvas.setPointerCapture(ev.pointerId);
+        const pt = _canvasPoint(ev);
+        const active = getCheckedFields();
+        for (let i = active.length - 1; i >= 0; i--) {
+          const field = active[i];
+          const b = editorRegions[field];
+          if (b && pt.x >= b[0] && pt.x <= b[2] && pt.y >= b[1] && pt.y <= b[3]) {
+            dragState = { mode: "move", field, orig: [...b], startX: pt.x, startY: pt.y };
+            return;
+          }
+        }
+        dragState = { mode: "draw", startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+      });
+
+      window.addEventListener("pointermove", (ev) => {
+        if (!dragState || !editorImg) return;
+        const pt = _canvasPoint(ev);
+        if (dragState.mode === "move") {
+          const dx = pt.x - dragState.startX;
+          const dy = pt.y - dragState.startY;
+          const [ox1, oy1, ox2, oy2] = dragState.orig;
+          editorRegions[dragState.field] = [ox1 + dx, oy1 + dy, ox2 + dx, oy2 + dy];
+        } else {
+          dragState.curX = pt.x;
+          dragState.curY = pt.y;
+        }
+        renderMaskEditor();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!dragState) return;
+        if (dragState.mode === "draw") {
+          const x1 = Math.min(dragState.startX, dragState.curX);
+          const y1 = Math.min(dragState.startY, dragState.curY);
+          const x2 = Math.max(dragState.startX, dragState.curX);
+          const y2 = Math.max(dragState.startY, dragState.curY);
+          if (x2 - x1 >= 12 && y2 - y1 >= 10) {
+            extraBoxes.push([x1, y1, x2, y2]);
+          }
+        }
+        dragState = null;
+        renderMaskEditor();
+      });
+    })();
+
+    async function runAnalyze(formData) {
+      const res = await fetch("/api/v1/documents/analyze", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) return showBox("analyzeMsg", false, data.error || "Analysis failed.");
+
+      currentStageId = data.stage_id;
+      editorRegions = data.regions || {};
+      extraBoxes = [];
+      document.getElementById("protectBtn").disabled = false;
+      const documentLabels = { AADHAAR: "Aadhaar ID", PAN: "PAN card", PASSPORT: "Passport" };
+      document.getElementById("detectedDocType").textContent =
+        `${documentLabels[data.doc_type] || data.doc_type} detected`;
+      showBox("analyzeMsg", true, `Sanitized (${data.source_format} → PNG, EXIF stripped). Detected <b>${data.doc_type}</b> via <b>${data.ocr_mode}</b>. Drag red boxes to fine-tune!`);
+      document.getElementById("analysisMeta").textContent =
+        `Classification: ${data.pii_classification} | Resolution: ${data.width}x${data.height} | Regions: ${Object.keys(editorRegions).join(", ")}`;
+
+      const img = new Image();
+      img.onload = () => {
+        editorImg = img;
+        document.getElementById("editorWrap").style.display = "block";
+        renderMaskEditor();
+        setCitizenStep(2);
+      };
+      img.onerror = () => showBox("analyzeMsg", false, "The preview could not be loaded. Please try the upload again.");
+      img.src = `data:image/png;base64,${data.sanitized_preview_b64}`;
+    }
+
+    let lastShareUrl = "";
+
+    async function copyShareLink() {
+      if (!lastShareUrl) return;
+      try {
+        await navigator.clipboard.writeText(lastShareUrl);
+      } catch (_e) {
+        const tmp = document.createElement("input");
+        tmp.value = lastShareUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      const btn = document.getElementById("copyShareBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Link"; }, 1800);
+    }
+
+    async function protectDocument() {
+      if (!currentStageId) return;
+      const maskFields = getCheckedFields();
+      const burnAfter = document.getElementById("burnAfterViewCheck").checked;
+      const deviceLock = document.getElementById("deviceLockCheck").checked;
+      const lockPdfWithPin = document.getElementById("lockPdfWithPinCheck").checked;
+      const payload = {
+        stage_id: currentStageId,
+        purpose: document.getElementById("purposeSelect").value,
+        ttl_minutes: parseInt(document.getElementById("ttlInput").value, 10),
+        max_views: burnAfter ? 1 : parseInt(document.getElementById("maxViewsInput").value, 10),
+        burn_after_view: burnAfter,
+        device_lock: deviceLock,
+        lock_pdf_with_pin: lockPdfWithPin,
+        pin: document.getElementById("pinInput").value,
+        mask_fields: maskFields,
+        custom_regions: editorRegions,
+        extra_boxes: extraBoxes,
+      };
+      const res = await fetch("/api/v1/documents/protect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) return showBox("protectMsg", false, data.error || "Protection failed.");
+
+      currentStageId = null;
+      document.getElementById("protectBtn").disabled = true;
+      const fullShareUrl = `${window.location.origin}${data.share_url}`;
+      lastShareUrl = fullShareUrl;
+
+      const badges = [];
+      if (data.burn_after_view) badges.push("<b>Burn-After-1-View</b>");
+      if (data.device_lock_enabled) badges.push("<b>Device-Locked</b>");
+      const badgeText = badges.length ? ` · ${badges.join(" · ")}` : "";
+
+      showBox(
+        "shareResultMessage",
+        true,
+        `Encrypted with AES-256-GCM!${badgeText} Share Link: <a class="share-anchor" href="${data.share_url}" target="_blank">${fullShareUrl}</a>`
+      );
+      document.getElementById("shareResults").style.display = "block";
+
+      if (data.share_qr_b64) {
+        document.getElementById("shareQrImg").src = `data:image/png;base64,${data.share_qr_b64}`;
+        document.getElementById("shareUrlPreview").textContent = fullShareUrl;
+        document.getElementById("shareQrBox").style.display = "flex";
+      }
+
+      const dataUrl = `data:image/png;base64,${data.protected_preview_b64}`;
+      const img = document.getElementById("protectedPreview");
+      img.src = dataUrl;
+      img.style.display = "block";
+
+      const dlBtn = document.getElementById("downloadProtectedBtn");
+      dlBtn.href = dataUrl;
+      dlBtn.download = `${data.doc_token}_protected.png`;
+      dlBtn.style.display = "inline-block";
+
+      if (data.protected_pdf_b64) {
+        const pdfBtn = document.getElementById("downloadProtectedPdfBtn");
+        pdfBtn.href = `data:application/pdf;base64,${data.protected_pdf_b64}`;
+        pdfBtn.download = `${data.doc_token}_protected.pdf`;
+        pdfBtn.style.display = "inline-block";
+      }
+
+      setCitizenStep(3);
+      loadDocuments();
+    }
+
+    function formatRemaining(expiresIso, status) {
+      if (status === "SHREDDED" || status === "REVOKED") return '<span class="muted">Shredded</span>';
+      const diffMs = new Date(expiresIso).getTime() - Date.now();
+      if (diffMs <= 0) return '<span class="pill HIGH">Expired</span>';
+      const totalSec = Math.floor(diffMs / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+      return `${mins}m ${secs}s`;
+    }
+
+    function updateCountdowns() {
+      document.querySelectorAll(".countdown-cell").forEach(el => {
+        el.innerHTML = formatRemaining(el.dataset.expires, el.dataset.status);
+      });
+    }
+
+    async function loadDocuments() {
+      const res = await fetch("/api/v1/documents");
+      const data = await res.json();
+      hasSavedDocuments = data.documents.length > 0;
+      document.getElementById("vaultShortcut").style.display =
+        currentCitizenStep === 1 && hasSavedDocuments ? "inline-flex" : "none";
+      const tbody = document.getElementById("docsTableBody");
+      tbody.innerHTML = "";
+      for (const d of data.documents) {
+        const tr = document.createElement("tr");
+        const linkCell = d.status === "ACTIVE" && d.share_url
+          ? `<a class="share-anchor" href="${d.share_url}" target="_blank">Open View</a>`
+          : `<span class="muted">Disabled</span>`;
+        const devTag = d.device_lock_enabled
+          ? `<br><span class="pill MEDIUM">${d.device_bound ? "Device-Bound" : "Device-Lock Armed"}</span>`
+          : "";
+        tr.innerHTML = `
+          <td><code>${d.doc_token}</code></td>
+          <td><b>${d.doc_type}</b><br><span class="muted">${d.purpose}</span></td>
+          <td><span class="pill ${d.status}">${d.status}</span> <span class="muted">Key: ${d.key_status}</span>${devTag}</td>
+          <td class="countdown-cell" data-expires="${d.expires_at}" data-status="${d.status}">${formatRemaining(d.expires_at, d.status)}</td>
+          <td>${d.current_views} / ${d.max_views}</td>
+          <td>${linkCell}</td>
+          <td>
+            <button class="btn secondary" onclick="viewAudit('${d.doc_token}')">Who Viewed?</button>
+            ${d.status === "ACTIVE" ? `<button class="btn danger" onclick="revokeDoc('${d.doc_token}')">Revoke &amp; Shred</button>` : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function viewAudit(docToken) {
+      const res = await fetch(`/api/v1/documents/${encodeURIComponent(docToken)}/audit`);
+      const data = await res.json();
+      document.getElementById("auditPanel").style.display = "block";
+      document.getElementById("auditDocToken").textContent = docToken;
+      const tbody = document.getElementById("auditTableBody");
+      tbody.innerHTML = data.audit_logs.length
+        ? data.audit_logs.map(l => `<tr><td>${l.accessed_at}</td><td>${l.viewer_ip}</td><td><span class="pill INFO">${l.action}</span></td><td class="muted">${l.user_agent || ""}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted">No views recorded yet.</td></tr>`;
+    }
+
+    async function revokeDoc(docToken) {
+      await fetch(`/api/v1/documents/${encodeURIComponent(docToken)}/revoke`, { method: "POST" });
+      loadDocuments();
+      viewAudit(docToken);
+    }
+
+    async function loadSampleCsv() {
+      const res = await fetch("/api/v1/enterprise/sample-csv");
+      const data = await res.json();
+      document.getElementById("csvInput").value = data.csv_text;
+      updateCsvSourceHint();
+    }
+
+    async function scanCsvBatch() {
+      const csvText = document.getElementById("csvInput").value;
+      const applyK = document.getElementById("applyKAnonCheck").checked;
+      const res = await fetch("/api/v1/enterprise/batch-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          batch_name: "Enterprise_KYC_Batch.csv",
+          csv_text: csvText,
+          apply_k_anonymity: applyK,
+        }),
+      });
+      await handleBatchScanResponse(res);
+    }
+
+    async function scanUploadedCsvFile() {
+      const file = document.getElementById("csvFileInput").files[0];
+      if (!file) return showBox("batchErrorBox", false, "Please choose a .csv file first.");
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("apply_k_anonymity", document.getElementById("applyKAnonCheck").checked ? "true" : "false");
+      const res = await fetch("/api/v1/enterprise/batch-scan", { method: "POST", body: fd });
+      await handleBatchScanResponse(res);
+    }
+
+    function scanSelectedCsv() {
+      return document.getElementById("csvFileInput").files[0]
+        ? scanUploadedCsvFile()
+        : scanCsvBatch();
+    }
+
+    async function handleBatchScanResponse(res) {
+      const data = await res.json();
+      if (!res.ok) return showBox("batchErrorBox", false, data.error || "Scan failed.");
+      document.getElementById("batchErrorBox").className = "alert-box";
+
+      showBox(
+        "batchResultBox",
+        true,
+        `Scanned <b>${data.total_records}</b> records in <b>${data.batch_name}</b> | Class: <b>${data.sensitivity_classification}</b> | Breach Risk: <b>${data.risk_score}/100</b><br>PII/PHI Found: ${JSON.stringify(data.pii_summary)}`
+      );
+
+      if (data.k_anonymity) {
+        const b = data.k_anonymity.before;
+        const a = data.k_anonymity.after;
+        const qis = (data.k_anonymity.quasi_identifiers || []).join(", ") || "None";
+        showBox(
+          "kAnonSummaryBox",
+          a.reid_risk_pct <= b.reid_risk_pct,
+          `<b>k-Anonymity &amp; Re-Identification Analysis</b> (Quasi-IDs: ${qis})<br>` +
+          `Before Repair: <b>k = ${b.min_k}</b> (${b.unique_at_risk_rows} unique rows, <b>${b.reid_risk_pct}%</b> Re-ID risk) &rarr; ` +
+          `After Protection: <b>k = ${a.min_k}</b> (${a.unique_at_risk_rows} unique rows, <b>${a.reid_risk_pct}%</b> Re-ID risk)`
+        );
+      }
+
+      if (data.protected_csv) {
+        const csvBlob = new Blob([data.protected_csv], { type: "text/csv;charset=utf-8;" });
+        const dlBtn = document.getElementById("downloadCsvBtn");
+        dlBtn.href = URL.createObjectURL(csvBlob);
+        dlBtn.download = `protected_${data.batch_name}`;
+        dlBtn.style.display = "inline-block";
+      }
+
+      if (data.sample_protected_rows && data.sample_protected_rows.length) {
+        const cols = Object.keys(data.sample_protected_rows[0]);
+        const head = `<tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>`;
+        const rows = data.sample_protected_rows.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("");
+        document.getElementById("batchTableWrap").innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+      }
+      setCsvStep(3);
+      loadEnterpriseBatches();
+    }
+
+    async function loadEnterpriseBatches() {
+      const res = await fetch("/api/v1/enterprise/batches");
+      const data = await res.json();
+      const tbody = document.getElementById("batchesHistoryBody");
+      tbody.innerHTML = data.batches.length
+        ? data.batches.map(b => `
+            <tr>
+              <td><b>${b.batch_name}</b></td>
+              <td>${b.total_records}</td>
+              <td><span class="pill ${b.risk_score >= 70 ? "HIGH" : "MEDIUM"}">${b.risk_score}/100</span></td>
+              <td class="muted">${b.protection_applied}</td>
+              <td class="muted">${b.created_at}</td>
+              <td>${b.download_available ? `<a class="share-anchor" href="${b.download_url}">Download CSV</a>` : `<span class="muted">Expired</span>`}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" class="muted">No batches scanned yet.</td></tr>`;
+    }
+
+    setCitizenStep(1, false);
+    setCsvStep(1, false);
+    setInterval(updateCountdowns, 1000);
+    loadDocuments();
+  </script>
+</body>
+</html>

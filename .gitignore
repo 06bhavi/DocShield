@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+vault_blobs/
+.master_kek.key
+.hmac_secret.key
+.venv/
+zap_reports/
